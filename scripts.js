@@ -287,6 +287,48 @@ templates.unshift({
     ],
     baseText: '[blackFridayTablet]'
 });
+// SIM-only upgrade generator.
+templates.splice(templates.findIndex(template => template.name === 'Device Pitch') + 1, 0, {
+    name: 'SIMO Pitch',
+    description: 'Enter the SIM-only offer details to generate a ready-to-send upgrade pitch.',
+    fields: [
+        { id: 'simoData', type: 'text', label: 'Data allowance' },
+        { id: 'simoPrice', type: 'text', label: 'Monthly price (£)' },
+        { id: 'simoRoaming', type: 'dropdown', label: 'Roaming benefits', options: ['No inclusive roaming', 'EU Roaming', 'Global Roaming'] },
+        { id: 'simoSpeed', type: 'dropdown', label: 'Download speeds', options: ['100Mbps', 'Uncapped speeds'] }
+    ],
+    baseText: ''
+});
+
+function buildSimoPitch() {
+    const data = document.getElementById('simoData').value.trim();
+    const price = document.getElementById('simoPrice').value.trim().replace(/^£\s*/, '');
+    const roaming = document.getElementById('simoRoaming').value;
+    const speed = document.getElementById('simoSpeed');
+    const inclusive = roaming !== 'No inclusive roaming';
+    if (inclusive && !speed.disabled) {
+        speed.dataset.previousSpeed = speed.value;
+        speed.value = 'Uncapped speeds';
+    } else if (!inclusive && speed.disabled) {
+        speed.value = speed.dataset.previousSpeed || '100Mbps';
+    }
+    speed.disabled = inclusive;
+    const hint = document.getElementById('simoSpeedHint');
+    if (hint) hint.hidden = !inclusive;
+    const allowance = !data ? '[DATA]' : /^\d+(?:\.\d+)?$/.test(data) ? data + 'GB' : /^unlimited$/i.test(data) ? 'Unlimited' : data;
+    const lines = [
+        "Having looked into your account, I've managed to secure a fantastic upgrade offer exclusively for you today!",
+        '',
+        '• ' + allowance + ' of data',
+        '• ' + (speed.value === 'Uncapped speeds' ? 'Uncapped download speeds' : 'Download speeds of up to 100Mbps'),
+        '• Unlimited minutes and texts'
+    ];
+    if (roaming === 'EU Roaming') lines.push('• Inclusive EU Roaming – use your UK allowances across 52 European destinations at no extra roaming cost, subject to fair usage.');
+    if (roaming === 'Global Roaming') lines.push('• Inclusive Global Roaming – stay connected in included destinations worldwide using your UK allowances at no extra roaming cost, subject to fair usage.');
+    lines.push('', 'All of this for just £' + (price || '[PRICE]') + ' per month!', '', 'May I ask your thoughts on this?');
+    return lines.join('\n');
+}
+
 const devicePitchOptions = [templates.find(template => template.name === 'Device Pitch'), {
   "name": "Device Pitch",
   "description": "Full offer breakdown — fill in the details and copy your pitch.",
@@ -516,6 +558,32 @@ function renderTemplate(template) {
         });
     }
 
+    if (template.name === 'SIMO Pitch') {
+        document.getElementById('simoData').placeholder = 'e.g. 80GB or Unlimited';
+        document.getElementById('simoPrice').placeholder = 'e.g. 14.50';
+        document.getElementById('simoPrice').inputMode = 'decimal';
+        const hint = document.createElement('small');
+        hint.id = 'simoSpeedHint';
+        hint.textContent = 'Uncapped speeds automatically applied with roaming.';
+        hint.hidden = true;
+        document.getElementById('simoSpeed').setAttribute('aria-describedby', hint.id);
+        document.getElementById('simoSpeed').parentElement.append(hint);
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.textContent = 'Reset fields';
+        reset.style.gridColumn = '1 / -1';
+        reset.addEventListener('click', () => {
+            document.getElementById('simoData').value = '';
+            document.getElementById('simoPrice').value = '';
+            document.getElementById('simoRoaming').value = 'No inclusive roaming';
+            const speed = document.getElementById('simoSpeed');
+            speed.disabled = false;
+            speed.value = '100Mbps';
+            delete speed.dataset.previousSpeed;
+            updatePreview();
+        });
+        pitchForm.append(reset);
+    }
     updatePreview();
 }
 
@@ -544,6 +612,10 @@ function updateDeviceOptions() {
 
 function updatePreview() {
     if (!currentTemplate) return;
+    if (currentTemplate.name === 'SIMO Pitch') {
+        preview.textContent = buildSimoPitch();
+        return;
+    }
 
     // auto-calc tradtotal from devval and bonus
     const devValEl = document.getElementById('devval');
@@ -607,7 +679,7 @@ function updatePreview() {
 copyButton.addEventListener('click', () => {
     if (!currentTemplate) return;
 
-    let script = currentTemplate.baseText;
+    let script = currentTemplate.name === 'SIMO Pitch' ? buildSimoPitch() : currentTemplate.baseText;
     if (currentTemplate.fields.some(field => field.id === 'deviceExtraBenefits') && !document.getElementById('deviceExtraBenefits')?.value) {
         script = script.replace('\n\nAdditional Benefits: [deviceExtraBenefits]', '');
     }
