@@ -350,8 +350,9 @@ function buildChristmasPitch() {
 // SIM-only upgrade generator.
 templates.splice(templates.findIndex(template => template.name === 'Device Pitch') + 1, 0, {
     name: 'SIMO Pitch',
-    description: 'Enter the SIM-only offer details to generate a ready-to-send upgrade pitch.',
+    description: 'Choose a pitch and enter the SIM-only offer details. The message updates as you type.',
     fields: [
+        { id: 'simoPitchStyle', type: 'dropdown', label: 'Pitch option', options: ['Standard upgrade', 'Original pitch'] },
         { id: 'simoData', type: 'text', label: 'Data allowance' },
         { id: 'simoPrice', type: 'text', label: 'Monthly price (£)' },
         { id: 'simoRoaming', type: 'dropdown', label: 'Roaming benefits', options: ['No inclusive roaming', 'EU Roaming', 'Global Roaming'] },
@@ -376,6 +377,26 @@ function buildSimoPitch() {
     const hint = document.getElementById('simoSpeedHint');
     if (hint) hint.hidden = !inclusive;
     const allowance = !data ? '[DATA]' : /^\d+(?:\.\d+)?$/.test(data) ? data + 'GB' : /^unlimited$/i.test(data) ? 'Unlimited' : data;
+    if (document.getElementById('simoPitchStyle')?.value === 'Standard upgrade') {
+        const lines = [
+            "I've had a look at the options available and found a SIM-only upgrade that could be a great fit for you.",
+            '',
+            '• ' + (/^unlimited$/i.test(allowance) ? 'Unlimited data' : allowance + ' of data'),
+            '• Unlimited minutes and texts',
+            '• ' + (speed.value === 'Uncapped speeds' ? 'Uncapped download speeds' : 'Download speeds of up to 100Mbps')
+        ];
+        if (roaming === 'EU Roaming') lines.push('• Inclusive EU roaming in the destinations covered by your plan, subject to fair usage.');
+        if (roaming === 'Global Roaming') lines.push('• Inclusive global roaming in the destinations covered by your plan, subject to fair usage.');
+        lines.push(
+            '',
+            'All of this for just £' + (price || '[PRICE]') + ' per month.',
+            '',
+            'You can keep your current phone and number while updating your plan to suit what you need.',
+            '',
+            'How does that sound? Would you like me to go ahead with this for you?'
+        );
+        return lines.join('\n');
+    }
     const lines = [
         "Having looked into your account, I've managed to secure a fantastic upgrade offer exclusively for you today!",
         '',
