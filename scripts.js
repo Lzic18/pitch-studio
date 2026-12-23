@@ -50,24 +50,29 @@ Should we get this ordered for you?
 `
     },
     {
-        name: 'Accessories Pitches',
-        description: `Accessories Pitches`,
-        fields: [
-            {
-                id: 'accpitch',
-                type: 'dropdown',
-                label: 'Accessories',
-                options: ['Plug pitch (Newer than iPhone 15)', 'Plug Pitch (Older than iPhone 15)', 'Case/Screen Protector £22', 'Powerbank £20'],
-                valueMap: {
-                    'Plug pitch (Newer than iPhone 15)': `This device does not come with a plug! It's a USB C connection too - for just £20 you can get a Belkin super fast charging plug with your new phone! Super fast charging  getting your phone from 0-50% in just 24 minutes.  Shall we get this added so you are set when the phone arrives?`,
-                    'Plug Pitch (Older than iPhone 15)': `Before we proceed the phones don't come with a plug in the box anymore. I see you are on an older apple model and an  old Apple USB plug will not be compatible with the new type c port and cable included in the box. What we can do is  add the Belkin 30W plug for just £20 which we will add to the next bill so you can be confident you'll be able to charge your phone as soon as you have it. Shall we get this added for you?`,
-                    'Case/Screen Protector £22': `As we move on in terms I have just found a bundle deal with your phone were I can add a case and screen protector for only £22 which we can add to your upfront, shall we get these added so you're protected as soon as you open the box?`,
-                    'Powerbank £20': `As we move on in terms, I have just found a powerbank deal, which is perfect to keep your battery topped up throughout the day! We have the Belkin 20k PowerBank for just £20! Shall we get this added so you're never left without charge?`
-                }
+    "name": "Accessories Pitches",
+    "description": "Choose an accessory and copy the pitch into your chat.",
+    "fields": [
+        {
+            "id": "accpitch",
+            "type": "dropdown",
+            "label": "Accessories",
+            "options": [
+                "Charging Plug – £20",
+                "Case & Screen Protector – £22",
+                "Anker Air 2 Pro Earbuds – £30 (Was £80)",
+                "10K Power Bank with Integrated Cable – £25"
+            ],
+            "valueMap": {
+                "Charging Plug – £20": "To go alongside your new device, I can also add a charging plug for just £20, ensuring you have everything you need to keep your new phone powered up from day one.\n\nWould you like me to include one with your order?",
+                "Case & Screen Protector – £22": "As you're getting a brand-new device, I'd recommend protecting it from day one. I can add a case and screen protector for just £22, helping protect against everyday scratches, bumps and accidental drops.\n\nShall I add these to your order for you?",
+                "Anker Air 2 Pro Earbuds – £30 (Was £80)": "I've also got a fantastic offer on the Anker Air 2 Pro wireless earbuds, reduced from £80 to just £30, saving you £50!\n\nWith active noise cancellation and wireless connectivity, they're ideal for listening to music, taking calls or travelling.\n\nWould you like to take advantage of this offer today?",
+                "10K Power Bank with Integrated Cable – £25": "I can also pair your new device with a 10,000mAh power bank for just £25. With a built-in charging cable, it's perfect for travelling, days out or keeping your phone charged on the go without carrying extra cables.\n\nWould this be something you'd find useful?"
             }
-        ],
-        baseText: `[accpitch]`
-    },
+        }
+    ],
+    "baseText": "[accpitch]"
+},
     {
         name: 'Watch Pitch(After Credit)',
         description: 'After credit watch pitch',
