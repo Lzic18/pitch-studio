@@ -261,10 +261,10 @@ templates.push({
   "baseText": "Pricing schedule\n\nIncl. VAT\nCurrent price:\n£[scheduleCurrentPrice]\n\nFrom 1 Apr 2027\nAnnual price increase\n£[scheduleApril2027]\n\nFrom 1 Apr 2028\nAnnual price increase\n£[scheduleApril2028]"
 });
 
-// Seasonal offers — choose a deal and copy the relevant pitch.
+// Seasonal offers — choose a deal and enter current prices.
 templates.unshift({
     "name": "Christmas deals",
-    "description": "Choose a Christmas tablet or watch pitch, then copy the ready-to-send message.",
+    "description": "Choose a pitch, enter the monthly and upfront prices, then copy your message.",
     "fields": [
         {
             "id": "blackFridayTablet",
@@ -273,17 +273,70 @@ templates.unshift({
             "options": [
                 "Apple iPad (A16) 11-inch – 128GB",
                 "Apple Watch Series 12 42mm – After credit check",
-                "Apple Watch Series 12 42mm – End of chat",
+                "Apple Watch Series 12 42mm – End of chat"
             ],
             "valueMap": {
-                "Apple iPad (A16) 11-inch – 128GB": "Just before we finish up, I wanted to make you aware of a fantastic offer on the Apple iPad (A16) 11-inch!\n\nPowered by Apple's fast A16 chip, this iPad is perfect for streaming, browsing, gaming, video calls or getting things done on the go!\n\n- Brilliant 11-inch display, ideal for watching your favourite shows and videos.\n- Superfast A16 chip for smooth everyday performance.\n- 128GB storage for your apps, photos, games and videos.\n- 2-year warranty included at no extra cost!\n\nYou can get all of this for just £15.50 per month with £0 upfront, including a 1GB data plan!\n\nWould this be something you'd be interested in adding to your account today?\n\nOffer details: 48-month tablet plan (£11.50/month; £552 total device cost) and 24-month 1GB data plan (£4/month). Total monthly cost increases to £18 on 1 April 2027 and £20.50 on 1 April 2028, as shown in the offer.",
-                "Apple Watch Series 12 42mm – After credit check": "Great news, your credit check has been completed successfully!\n\nI also wanted to make you aware of a fantastic offer on the Apple Watch Series 12 42mm (GPS + Cellular), the perfect companion to pair with your new device!\n\n- Make calls, send messages and stay connected without your phone nearby.\n- Advanced health monitoring and fitness tracking.\n- Stylish design with a premium display.\n- Cellular connectivity to stay connected on the go.\n\nYou can get all of this for just £21 per month with £0 upfront!\n\nWould you be interested in exploring this offer further once we've completed your upgrade?\n\nOffer details: 36-month watch plan and 24-month connectivity plan. Cellular features require a compatible iPhone and eligible plan; watch eligibility or a separate credit check may apply.",
-                "Apple Watch Series 12 42mm – End of chat": "Just before we finish up, I wanted to make you aware of another fantastic offer we currently have on the Apple Watch Series 12 42mm (GPS + Cellular)!\n\nThis smartwatch is the perfect addition to your iPhone, allowing you to make calls, send messages, monitor your health and track your fitness, all directly from your wrist!\n\n- Advanced health monitoring and fitness tracking.\n- Cellular connectivity to stay connected without your phone nearby.\n- Stylish aluminium design with a comfortable fit.\n- Track workouts, daily activity and receive notifications on the go.\n\nYou can get all of this for just £21 per month with £0 upfront!\n\nWould this be something you'd be interested in adding to your account today?\n\nOffer details: 36-month watch plan and 24-month connectivity plan. Cellular features require a compatible iPhone and eligible plan; watch eligibility or a separate credit check may apply.",
+                "Apple iPad (A16) 11-inch – 128GB": "Just before we finish up, I wanted to make you aware of a fantastic offer on the Apple iPad (A16) 11-inch!\n\nPowered by Apple's fast A16 chip, this iPad is perfect for streaming, browsing, gaming, video calls or getting things done on the go!\n\n- Brilliant 11-inch display, ideal for watching your favourite shows and videos.\n- Superfast A16 chip for smooth everyday performance.\n- 128GB storage for your apps, photos, games and videos.\n- 2-year warranty included at no extra cost!\n\nYou can get all of this for just £[christmasMonthlyPrice] per month with £[christmasUpfrontPrice] upfront, including a 1GB data plan!\n\nWould this be something you'd be interested in adding to your account today?\n\nOffer details: 48-month tablet plan and 24-month 1GB data plan.",
+                "Apple Watch Series 12 42mm – After credit check": "Great news, your credit check has been completed successfully!\n\nI also wanted to make you aware of a fantastic offer on the Apple Watch Series 12 42mm (GPS + Cellular), the perfect companion to pair with your new device!\n\n- Make calls, send messages and stay connected without your phone nearby.\n- Advanced health monitoring and fitness tracking.\n- Stylish design with a premium display.\n- Cellular connectivity to stay connected on the go.\n\nYou can get all of this for just £[christmasMonthlyPrice] per month with £[christmasUpfrontPrice] upfront!\n\nWould you be interested in exploring this offer further once we've completed your upgrade?\n\nOffer details: 36-month watch plan and 24-month connectivity plan. Cellular features require a compatible iPhone and eligible plan; watch eligibility or a separate credit check may apply.",
+                "Apple Watch Series 12 42mm – End of chat": "Just before we finish up, I wanted to make you aware of another fantastic offer we currently have on the Apple Watch Series 12 42mm (GPS + Cellular)!\n\nThis smartwatch is the perfect addition to your iPhone, allowing you to make calls, send messages, monitor your health and track your fitness, all directly from your wrist!\n\n- Advanced health monitoring and fitness tracking.\n- Cellular connectivity to stay connected without your phone nearby.\n- Stylish aluminium design with a comfortable fit.\n- Track workouts, daily activity and receive notifications on the go.\n\nYou can get all of this for just £[christmasMonthlyPrice] per month with £[christmasUpfrontPrice] upfront!\n\nWould this be something you'd be interested in adding to your account today?\n\nOffer details: 36-month watch plan and 24-month connectivity plan. Cellular features require a compatible iPhone and eligible plan; watch eligibility or a separate credit check may apply."
             }
+        },
+        {
+            "id": "christmasMonthlyPrice",
+            "type": "text",
+            "label": "Monthly price (£)"
+        },
+        {
+            "id": "christmasUpfrontPrice",
+            "type": "text",
+            "label": "Upfront cost (£) – enter 0 if none"
         }
     ],
     "baseText": "[blackFridayTablet]"
 });
+
+const christmasPriceDrafts = {};
+function christmasPriceKey(option) {
+    return option.replace(/ – (After credit check|End of chat)$/, '');
+}
+function setupChristmasPrices() {
+    const choice = document.getElementById('blackFridayTablet');
+    const ids = ['christmasMonthlyPrice', 'christmasUpfrontPrice'];
+    let activeKey = christmasPriceKey(choice.value);
+    const restore = () => ids.forEach(id => {
+        document.getElementById(id).value = christmasPriceDrafts[activeKey]?.[id] || '';
+    });
+    ids.forEach(id => {
+        const input = document.getElementById(id);
+        input.type = 'number';
+        input.min = '0';
+        input.step = '0.01';
+        input.required = true;
+        input.inputMode = 'decimal';
+        input.placeholder = id === 'christmasMonthlyPrice' ? 'Enter monthly price' : 'Enter upfront cost';
+        input.addEventListener('input', () => {
+            christmasPriceDrafts[activeKey] = Object.fromEntries(ids.map(key => [key, document.getElementById(key).value]));
+        });
+    });
+    choice.addEventListener('change', () => {
+        activeKey = christmasPriceKey(choice.value);
+        restore();
+        updatePreview();
+    });
+    restore();
+}
+function buildChristmasPitch() {
+    const choice = document.getElementById('blackFridayTablet').value;
+    const field = currentTemplate.fields.find(field => field.id === 'blackFridayTablet');
+    let message = field.valueMap[choice] || '';
+    for (const [id, label] of [['christmasMonthlyPrice', 'MONTHLY PRICE'], ['christmasUpfrontPrice', 'UPFRONT COST']]) {
+        const input = document.getElementById(id);
+        const value = input.value.trim();
+        message = message.split('[' + id + ']').join(value && input.validity.valid ? Number(value).toFixed(2) : '[' + label + ']');
+    }
+    return message;
+}
+
 // SIM-only upgrade generator.
 templates.splice(templates.findIndex(template => template.name === 'Device Pitch') + 1, 0, {
     name: 'SIMO Pitch',
@@ -555,6 +608,8 @@ function renderTemplate(template) {
         });
     }
 
+    if (template.name === 'Christmas deals') setupChristmasPrices();
+
     if (template.name === 'SIMO Pitch') {
         document.getElementById('simoData').placeholder = 'e.g. 80GB or Unlimited';
         document.getElementById('simoPrice').placeholder = 'e.g. 14.50';
@@ -609,6 +664,10 @@ function updateDeviceOptions() {
 
 function updatePreview() {
     if (!currentTemplate) return;
+    if (currentTemplate.name === 'Christmas deals') {
+        preview.textContent = buildChristmasPitch();
+        return;
+    }
     if (currentTemplate.name === 'SIMO Pitch') {
         preview.textContent = buildSimoPitch();
         return;
@@ -676,7 +735,8 @@ function updatePreview() {
 copyButton.addEventListener('click', () => {
     if (!currentTemplate) return;
 
-    let script = currentTemplate.name === 'SIMO Pitch' ? buildSimoPitch() : currentTemplate.baseText;
+    if (currentTemplate.name === 'Christmas deals' && !pitchForm.reportValidity()) return;
+    let script = currentTemplate.name === 'Christmas deals' ? buildChristmasPitch() : currentTemplate.name === 'SIMO Pitch' ? buildSimoPitch() : currentTemplate.baseText;
     if (currentTemplate.fields.some(field => field.id === 'deviceExtraBenefits') && !document.getElementById('deviceExtraBenefits')?.value) {
         script = script.replace('\n\nAdditional Benefits: [deviceExtraBenefits]', '');
     }
