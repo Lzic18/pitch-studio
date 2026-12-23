@@ -352,7 +352,7 @@ templates.splice(templates.findIndex(template => template.name === 'Device Pitch
     name: 'SIMO Pitch',
     description: 'Choose a pitch and enter the SIM-only offer details. The message updates as you type.',
     fields: [
-        { id: 'simoPitchStyle', type: 'dropdown', label: 'Pitch option', options: ['Standard upgrade', 'Original pitch'] },
+        { id: 'simoPitchStyle', type: 'dropdown', label: 'Pitch option', options: ['Standard upgrade', 'Original pitch', 'SuperMobile'] },
         { id: 'simoData', type: 'text', label: 'Data allowance' },
         { id: 'simoPrice', type: 'text', label: 'Monthly price (£)' },
         { id: 'simoRoaming', type: 'dropdown', label: 'Roaming benefits', options: ['No inclusive roaming', 'EU Roaming', 'Global Roaming'] },
@@ -367,16 +367,44 @@ function buildSimoPitch() {
     const roaming = document.getElementById('simoRoaming').value;
     const speed = document.getElementById('simoSpeed');
     const inclusive = roaming !== 'No inclusive roaming';
-    if (inclusive && !speed.disabled) {
+    const superMobile = document.getElementById('simoPitchStyle')?.value === 'SuperMobile';
+    const uncapped = inclusive || superMobile;
+    if (uncapped && !speed.disabled) {
         speed.dataset.previousSpeed = speed.value;
         speed.value = 'Uncapped speeds';
-    } else if (!inclusive && speed.disabled) {
+    } else if (!uncapped && speed.disabled) {
         speed.value = speed.dataset.previousSpeed || '100Mbps';
     }
-    speed.disabled = inclusive;
+    speed.disabled = uncapped;
     const hint = document.getElementById('simoSpeedHint');
-    if (hint) hint.hidden = !inclusive;
+    if (hint) {
+        hint.hidden = !uncapped;
+        hint.textContent = superMobile ? 'Uncapped speeds included with SuperMobile.' : 'Uncapped speeds automatically applied with roaming.';
+    }
     const allowance = !data ? '[DATA]' : /^\d+(?:\.\d+)?$/.test(data) ? data + 'GB' : /^unlimited$/i.test(data) ? 'Unlimited' : data;
+    if (superMobile) {
+        const roamingBenefits = {
+            'No inclusive roaming': 'No inclusive roaming',
+            'EU Roaming': 'Inclusive EU roaming in the destinations covered by your plan, subject to fair usage.',
+            'Global Roaming': 'Inclusive global roaming in the destinations covered by your plan, subject to fair usage.'
+        };
+        return [
+            'Having reviewed your account, I can offer you an upgrade to our all-new Vodafone SuperMobile plan, giving you access to our fastest and most reliable mobile experience.',
+            '',
+            'Here’s what you’ll benefit from:',
+            '',
+            '• ' + (/^unlimited$/i.test(allowance) ? 'Unlimited mobile data' : allowance + ' of mobile data'),
+            '• Unlimited calls and texts',
+            '• Uncapped download speeds',
+            '• ' + roamingBenefits[roaming],
+            '',
+            'All of this for just £' + (price || '[PRICE]') + ' per month!',
+            '',
+            "With SuperMobile, you'll benefit from 5G+ FastTrack, giving your data priority in busy areas and offering up to 4x faster speeds on compatible devices where available. You'll also enjoy a 15Mbps minimum speed guarantee on 5G+ FastTrack, subject to terms, alongside built-in Secure Net Mobile protection for added peace of mind.",
+            '',
+            'May I ask your thoughts on this?'
+        ].join('\n');
+    }
     if (document.getElementById('simoPitchStyle')?.value === 'Standard upgrade') {
         const lines = [
             "I've had a look at the options available and found a SIM-only upgrade that could be a great fit for you.",
